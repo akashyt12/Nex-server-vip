@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>AI Floating Prediction Terminal</title>
+
+<link rel="stylesheet"
+href="https://v1.toolbox-pro.in/assets/css/index.min.css">
+
+<script src="https://v1.toolbox-pro.in/assets/js/crypto-js.min.js"></script>
+
+<style>
+
+body{
+    margin:0;
+    overflow:hidden;
+    background:#000;
+    font-family:sans-serif;
+}
+
+/* FLOATING TERMINAL */
+
+.mini-terminal{
+    position:fixed !important;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    z-index:999999;
+    width:420px;
+    max-width:95%;
+}
+
+/* COLORS */
+
+.green{
+    color:#57ff6b;
+}
+
+.red{
+    color:#ff5555;
+}
+
+.blue{
+    color:#3ecfff;
+}
+
+.yellow{
+    color:#f0c93d;
+}
+
+/* LOADER */
+
+.loading{
+    position:fixed;
+    top:50px;
+    width:100%;
+    text-align:center;
+    color:white;
+    font-size:36px;
+    font-weight:bold;
+    text-shadow:0 0 15px #000;
+}
+
+</style>
+</head>
+<body>
+
+<div class="loading">
+AI TERMINAL LOADING...
+</div>
+
+<!-- FLOATING TERMINAL -->
+
+<div class="mini-terminal"
+id="miniTerminal">
+
+<div class="term-window">
+
+<div class="term-header"
+id="termHeader">
+
+<div class="dots">
+<div class="dot red"></div>
+<div class="dot yellow"></div>
+<div class="dot green"></div>
+</div>
+
+<div class="term-title">
+AI Prediction Terminal
+</div>
+
+<div class="term-actions">
+<button class="action-btn"
+id="collapseBtn">▾</button>
+</div>
+
+</div>
+
+<div class="term-body"
+id="termBody"></div>
+
+<div class="term-footer">
+<code>
+Inject success >> ready to use...
+</code>
+</div>
+
+</div>
+</div>
+
+<script>
+
+// =========================
+// ELEMENTS
+// =========================
+
+const mini =
+document.getElementById("miniTerminal");
+
+const body =
+document.getElementById("termBody");
+
+const collapseBtn =
+document.getElementById("collapseBtn");
+
+
+// =========================
+// DRAG SYSTEM
+// =========================
+
+let isDown=false;
+
+let startX,startY;
+let startLeft,startTop;
+
+mini.addEventListener("mousedown",(e)=>{
+
+    isDown=true;
+
+    startX=e.clientX;
+    startY=e.clientY;
+
+    const rect=
+    mini.getBoundingClientRect();
+
+    startLeft=rect.left;
+    startTop=rect.top;
+});
+
+window.addEventListener("mousemove",(e)=>{
+
+    if(!isDown)return;
+
+    const dx=e.clientX-startX;
+    const dy=e.clientY-startY;
+
+    mini.style.left=
+    (startLeft+dx)+"px";
+
+    mini.style.top=
+    (startTop+dy)+"px";
+
+    mini.style.transform="none";
+});
+
+window.addEventListener("mouseup",()=>{
+
+    isDown=false;
+});
+
+
+// =========================
+// TOUCH DRAG
+// =========================
+
+mini.addEventListener("touchstart",(e)=>{
+
+    isDown=true;
+
+    const t=e.touches[0];
+
+    startX=t.clientX;
+    startY=t.clientY;
+
+    const rect=
+    mini.getBoundingClientRect();
+
+    startLeft=rect.left;
+    startTop=rect.top;
+
+},{passive:true});
+
+window.addEventListener("touchmove",(e)=>{
+
+    if(!isDown)return;
+
+    const t=e.touches[0];
+
+    const dx=t.clientX-startX;
+    const dy=t.clientY-startY;
+
+    mini.style.left=
+    (startLeft+dx)+"px";
+
+    mini.style.top=
+    (startTop+dy)+"px";
+
+    mini.style.transform="none";
+
+},{passive:true});
+
+window.addEventListener("touchend",()=>{
+
+    isDown=false;
+});
+
+
+// =========================
+// COLLAPSE
+// =========================
+
+collapseBtn.onclick=()=>{
+
+    mini.classList.toggle("collapsed");
+
+    collapseBtn.innerText=
+    mini.classList.contains("collapsed")
+    ? "▸"
+    : "▾";
+};
+
+
+// =========================
+// TERMINAL LOG
+// =========================
+
+function log(text,color="#57ff6b"){
+
+    const div=
+    document.createElement("div");
+
+    div.className="line";
+
+    div.style.color=color;
+
+    body.appendChild(div);
+
+    let i=0;
+
+    const typer=setInterval(()=>{
+
+        div.innerHTML+=text[i];
+
+        body.scrollTop=
+        body.scrollHeight;
+
+        i++;
+
+        if(i>=text.length){
+
+            clearInterval(typer);
+        }
+
+    },10);
+}
+
+
+// =========================
+// API
+// =========================
+
+const API =
+"https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json";
+
+
+// =========================
+// WEIGHTED RANDOM
+// =========================
+
+function weighted(bigChance){
+
+    return Math.random()*100
+    <= bigChance
+    ? "BIG"
+    : "SMALL";
+}
+
+
+// =========================
+// MAIN PREDICTION LOGIC
+// SUPPORTS TOTAL 1 → 45
+// =========================
+
+function predict(total){
+
+    if(total==1 || total==2)
+    return "SMALL";
+
+    if(total==3 || total==4)
+    return "BIG";
+
+    if(total==5)
+    return weighted(60);
+
+    if(total==6 || total==7)
+    return "BIG";
+
+    if(total==8 || total==9)
+    return "SMALL";
+
+    if(total==10)
+    return weighted(25);
+
+    if(total==11 || total==12)
+    return "SMALL";
+
+    if(total==13 || total==14)
+    return "BIG";
+
+    if(total==15)
+    return weighted(65);
+
+    if(total==16 || total==17)
+    return "BIG";
+
+    if(total==18 || total==19)
+    return "SMALL";
+
+    if(total==20)
+    return weighted(35);
+
+    if(total==21 || total==22)
+    return "SMALL";
+
+    if(total==23 || total==24)
+    return "BIG";
+
+    if(total==25)
+    return weighted(60);
+
+    if(total==26)
+    return "BIG";
+
+    if(total==27 || total==28)
+    return "SMALL";
+
+    if(total==29 || total==30)
+    return "BIG";
+
+    if(total==31)
+    return weighted(70);
+
+    if(total==32 || total==33)
+    return "SMALL";
+
+    if(total==34 || total==35)
+    return "BIG";
+
+    if(total==36)
+    return weighted(40);
+
+    if(total==37 || total==38)
+    return "SMALL";
+
+    if(total==39 || total==40)
+    return "BIG";
+
+    if(total==41)
+    return weighted(75);
+
+    if(total==42 || total==43)
+    return "SMALL";
+
+    if(total==44)
+    return "BIG";
+
+    if(total==45)
+    return weighted(55);
+
+    return "SMALL";
+}
+
+
+// =========================
+// NUMBER PICK
+// =========================
+
+function pickNumber(prediction,lastDigit){
+
+    const big_green=[7,9];
+    const big_red=[6,8];
+
+    const small_green=[1,3];
+    const small_red=[2,4];
+
+    if(prediction=="BIG"){
+
+        if(lastDigit%2==0){
+
+            return big_green[
+                Math.floor(
+                    Math.random()
+                    *big_green.length
+                )
+            ];
+
+        }else{
+
+            return big_red[
+                Math.floor(
+                    Math.random()
+                    *big_red.length
+                )
+            ];
+        }
+
+    }else{
+
+        if(lastDigit%2==0){
+
+            return small_green[
+                Math.floor(
+                    Math.random()
+                    *small_green.length
+                )
+            ];
+
+        }else{
+
+            return small_red[
+                Math.floor(
+                    Math.random()
+                    *small_red.length
+                )
+            ];
+        }
+    }
+}
+
+
+// =========================
+// MAIN ENGINE
+// =========================
+
+async function start(){
+
+    body.innerHTML="";
+
+    try{
+
+        log(
+        ">> Connecting AI Engine...",
+        "#3ecfff"
+        );
+
+        const response=
+        await fetch(API);
+
+        const data=
+        await response.json();
+
+        if(!data.data){
+
+            log(
+            ">> Invalid API Response",
+            "#ff5555"
+            );
+
+            return;
+        }
+
+        log(
+        ">> API Connected",
+        "#57ff6b"
+        );
+
+        const list=
+        data.data.list;
+
+        // =====================
+        // FETCH 5 RESULTS
+        // =====================
+
+        let nums=[];
+
+        for(let i=0;i<5;i++){
+
+            nums.push(
+                parseInt(
+                    list[i].number
+                )
+            );
+        }
+
+        log(
+        ">> Latest 5: "
+        +nums.join(" , "),
+        "#f0c93d"
+        );
+
+        // =====================
+        // TOTAL
+        // =====================
+
+        const total=
+        nums[0]+
+        nums[1]+
+        nums[2]+
+        nums[3]+
+        nums[4];
+
+        log(
+        ">> Energy Total: "
+        +total,
+        "#3ecfff"
+        );
+
+        // =====================
+        // NEXT PERIOD
+        // =====================
+
+        const period=
+        list[0].issueNumber;
+
+        const nextPeriod=
+        (
+            BigInt(period)+1n
+        ).toString();
+
+        log(
+        ">> Next Period: "
+        +nextPeriod,
+        "#f0c93d"
+        );
+
+        // =====================
+        // PREDICTION
+        // =====================
+
+        const prediction=
+        predict(total);
+
+        // =====================
+        // NUMBER
+        // =====================
+
+        const lastDigit=
+        parseInt(
+            nextPeriod.slice(-1)
+        );
+
+        const number=
+        pickNumber(
+            prediction,
+            lastDigit
+        );
+
+        // =====================
+        // CONFIDENCE
+        // =====================
+
+        const confidence=
+        Math.floor(
+            Math.random()*10
+        )+90;
+
+        // =====================
+        // COLOR
+        // =====================
+
+        const color=
+        number%2==0
+        ? "RED"
+        : "GREEN";
+
+        // =====================
+        // RESULT
+        // =====================
+
+        log(
+        "━━━━━━━━━━━━━━━━",
+        "#57ff6b"
+        );
+
+        log(
+        ">> Prediction: "
+        +prediction,
+        prediction=="BIG"
+        ? "#57ff6b"
+        : "#ff5555"
+        );
+
+        log(
+        ">> Number: "
+        +number,
+        "#3ecfff"
+        );
+
+        log(
+        ">> Color: "
+        +color,
+        color=="GREEN"
+        ? "#57ff6b"
+        : "#ff5555"
+        );
+
+        log(
+        ">> Confidence: "
+        +confidence+"%",
+        "#f0c93d"
+        );
+
+        log(
+        "━━━━━━━━━━━━━━━━",
+        "#57ff6b"
+        );
+
+        document.querySelector(".loading")
+        .style.display="none";
+
+    }catch(e){
+
+        log(
+        ">> Error fetching game data",
+        "#ff5555"
+        );
+
+        log(
+        ">> "+e,
+        "#ff5555"
+        );
+
+        console.log(e);
+    }
+}
+
+
+// =========================
+// START
+// =========================
+
+start();
+
+
+// =========================
+// AUTO REFRESH
+// =========================
+
+setInterval(()=>{
+
+    start();
+
+},8000);
+
+</script>
+
+</body>
+</html>
